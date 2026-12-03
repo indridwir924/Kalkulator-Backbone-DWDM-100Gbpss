@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Perancangan Backbone DWDM 100 Gbps</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+            --info-bg: #eff6ff;
+            --info-text: #1e40af;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 20px 28px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.45rem;
+        }
+        header p {
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .badge-header {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .grid-main {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-main {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.1rem;
+            color: var(--primary);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+        .section-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin: 14px 0 8px 0;
+            letter-spacing: 0.5px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        @media (max-width: 500px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #334155;
+        }
+        .form-group input, .form-group select {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background-color: var(--primary-light);
+            color: white;
+            flex: 2;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary);
+        }
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: #334155;
+            flex: 1;
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+        .result-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 0.95rem;
+        }
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        .result-val {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+        .status-ok {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+        }
+        .status-fail {
+            background-color: var(--danger-bg);
+            color: var(--danger-text);
+        }
+        .status-info {
+            background-color: var(--info-bg);
+            color: var(--info-text);
+        }
+        canvas {
+            width: 100%;
+            height: 270px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 8px 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+        .formula-note {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 8px;
+            line-height: 1.45;
+        }
+        footer {
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>Kalkulator Perancangan Jaringan Backbone DWDM 100 Gbps</h1>
+            <p>Analisis Power Link Budget, Rise Time Budget & Estimasi OSNR (Standar ITU-T G.652.D)</p>
+        </div>
+        <div class="badge-header">Skripsi Teknik Elektro • UPH</div>
+    </header>
+
+    <div class="grid-main">
+        <!-- KOLOM KIRI: INPUT PARAMETER -->
+        <div>
+            <div class="card">
+                <h2>1. Input Parameter Sistem & Perangkat</h2>
+                
+                <div class="section-label">A. Parameter Jalur Serat Optik (ITU-T G.652.D)</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="ptx">Daya Pancar Tx (dBm)</label>
+                        <input type="number" id="ptx" step="0.1" value="0.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="jarak">Panjang Serat Optik L (km)</label>
+                        <input type="number" id="jarak" step="1" value="80">
+                    </div>
+                    <div class="form-group">
+                        <label for="alpha_f">Redaman Serat α (dB/km)</label>
+                        <input type="number" id="alpha_f" step="0.01" value="0.20">
+                    </div>
+                    <div class="form-group">
+                        <label for="psens">Sensitivitas Penerima (dBm)</label>
+                        <input type="number" id="psens" step="0.5" value="-24.0">
+                    </div>
+                </div>
+
+                <div class="section-label">B. Redaman Komponen Pasif (Konektor, Splice, MUX/DEMUX)</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nc">Jumlah Konektor (buah)</label>
+                        <input type="number" id="nc" step="1" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="ac">Redaman Konektor (dB/unit)</label>
+                        <input type="number" id="ac" step="0.05" value="0.25">
+                    </div>
+                    <div class="form-group">
+                        <label for="ns">Jumlah Sambungan/Splice</label>
+                        <input type="number" id="ns" step="1" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label for="as">Redaman Sambungan (dB/unit)</label>
+                        <input type="number" id="as" step="0.05" value="0.10">
+                    </div>
+                    <div class="form-group">
+                        <label for="loss_mux">Insertion Loss MUX (dB)</label>
+                        <input type="number" id="loss_mux" step="0.1" value="3.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="loss_demux">Insertion Loss DEMUX (dB)</label>
+                        <input type="number" id="loss_demux" step="0.1" value="3.5">
+                    </div>
+                </div>
+
+                <div class="section-label">C. Konfigurasi Penguat Optik (EDFA)</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="skenario_edfa">Skenario Penguat</label>
+                        <select id="skenario_edfa" onchange="ubahSkenarioEDFA()">
+                            <option value="with" selected>Dengan Penguat EDFA</option>
+                            <option value="without">Tanpa Penguat EDFA (0 dB)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gain_edfa">Total Gain EDFA (dB)</label>
+                        <input type="number" id="gain_edfa" step="0.5" value="20.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="nf_edfa">Noise Figure EDFA (dB)</label>
+                        <input type="number" id="nf_edfa" step="0.1" value="5.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="margin_min">Batas Margin Aman (dB)</label>
+                        <input type="number" id="margin_min" step="0.5" value="3.0">
+                    </div>
+                </div>
+
+                <div class="section-label">D. Parameter Dispersi & Rise Time (100 Gbps NRZ)</div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="bitrate">Bit Rate per Kanal (Gbps)</label>
+                        <input type="number" id="bitrate" step="10" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="disp">Koefisien Dispersi D (ps/nm·km)</label>
+                        <input type="number" id="disp" step="0.1" value="17.0">
+                    </div>
+                    <div class="form-group">
+                        <label for="spektral">Lebar Spektral Laser σλ (nm)</label>
+                        <input type="number" id="spektral" step="0.0001" value="0.001">
+                    </div>
+                    <div class="form-group">
+                        <label for="ttx">Rise Time Tx & Rx (ps)</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="number" id="ttx" step="0.1" value="2.50" title="Rise Time Tx (ps)" style="width:50%;">
+                            <input type="number" id="trx" step="0.1" value="2.50" title="Rise Time Rx (ps)" style="width:50%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="hitungSemua()">Hitung & Perbarui Grafik</button>
+                    <button class="btn-secondary" onclick="resetDefault()">Reset Default (80 km)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: HASIL ANALISIS & GRAFIK -->
+        <div>
+            <div class="card">
+                <h2>2. Hasil Perhitungan & Evaluasi Kelayakan</h2>
+
+                <!-- Power Link Budget -->
+                <div class="result-box">
+                    <strong style="color:var(--primary);">A. Power Link Budget</strong>
+                    <div class="result-row">
+                        <span>Total Redaman Saluran (α<sub>T</sub>)</span>
+                        <span class="result-val" id="res_alpha">24.20 dB</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Total Penguatan EDFA (G<sub>EDFA</sub>)</span>
+                        <span class="result-val" id="res_gain">20.00 dB</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Daya Terima di Penerima (P<sub>rx</sub>)</span>
+                        <span class="result-val" id="res_prx">-4.20 dBm</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Cadangan Margin Daya (M)</span>
+                        <span class="result-val" id="res_margin">19.80 dB</span>
+                    </div>
+                    <div id="status_plb_box"></div>
+                </div>
+
+                <!-- Rise Time Budget -->
+                <div class="result-box">
+                    <strong style="color:var(--primary);">B. Rise Time Budget & Estimasi OSNR</strong>
+                    <div class="result-row">
+                        <span>Rise Time Dispersi Serat (t<sub>f</sub>)</span>
+                        <span class="result-val" id="res_tf">1.36 ps</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Rise Time Total Sistem (t<sub>sis</sub>)</span>
+                        <span class="result-val" id="res_tsis">3.79 ps</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Batas Maksimum Modulasi NRZ (t<sub>r</sub>)</span>
+                        <span class="result-val" id="res_tr">7.00 ps</span>
+                    </div>
+                    <div class="result-row">
+                        <span>Estimasi OSNR Penerima (BW ref 0,1 nm)</span>
+                        <span class="result-val" id="res_osnr">33.50 dB</span>
+                    </div>
+                    <div id="status_rtb_box"></div>
+                </div>
+
+                <!-- Tabel Ringkasan Komparasi -->
+                <div class="section-label">C. Perbandingan Otomatis Skenario Jarak Uji</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Skenario</th>
+                            <th>Total Loss (dB)</th>
+                            <th>Gain EDFA (dB)</th>
+                            <th>Prx (dBm)</th>
+                            <th>Margin (dB)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabel_komparasi"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>3. Grafik Level Daya Terima (P<sub>rx</sub>) terhadap Jarak</h2>
+                <canvas id="grafikLink" width="600" height="270"></canvas>
+                <div class="formula-note">
+                    *Grafik membandingkan kurva daya terima <b>Tanpa EDFA</b> (garis merah putus-putus) dan <b>Dengan EDFA</b> (garis biru) terhadap garis batas sensitivitas penerima.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VALIDASI OPTISYSTEM -->
+    <div class="card">
+        <h2>4. Validasi Perhitungan Manual vs Hasil Simulasi OptiSystem</h2>
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end;">
+            <div class="form-group">
+                <label for="opm_sim">Daya Terima OPM OptiSystem (dBm)</label>
+                <input type="number" id="opm_sim" step="0.01" value="-4.20" oninput="hitungValidasi()">
+            </div>
+            <div class="form-group">
+                <label for="ber_sim">Min. BER OptiSystem (contoh: 1e-15)</label>
+                <input type="text" id="ber_sim" value="1.25e-16" oninput="hitungValidasi()">
+            </div>
+            <div class="form-group">
+                <label for="q_sim">Max. Q-Factor OptiSystem</label>
+                <input type="number" id="q_sim" step="0.01" value="8.15" oninput="hitungValidasi()">
+            </div>
+            <div class="form-group">
+                <div id="hasil_validasi" class="result-box" style="margin-bottom:0; padding:8px 12px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Aplikasi Pendukung Skripsi Teknik Elektro • Perancangan Jaringan Transmisi Backbone DWDM 100 Gbps (ITU-T G.652.D)
+    </footer>
+</div>
+
+<script>
+    function ubahSkenarioEDFA() {
+        const skenario = document.getElementById('skenario_edfa').value;
+        const gainInput = document.getElementById('gain_edfa');
+        if (skenario === 'without') {
+            gainInput.value = 0;
+            gainInput.disabled = true;
+        } else {
+            gainInput.disabled = false;
+            if (parseFloat(gainInput.value) === 0) {
+                gainInput.value = 20.0;
+            }
+        }
+        hitungSemua();
+    }
+
+    function resetDefault() {
+        document.getElementById('ptx').value = 0.0;
+        document.getElementById('jarak').value = 80;
+        document.getElementById('alpha_f').value = 0.20;
+        document.getElementById('psens').value = -24.0;
+        document.getElementById('nc').value = 4;
+        document.getElementById('ac').value = 0.25;
+        document.getElementById('ns').value = 2;
+        document.getElementById('as').value = 0.10;
+        document.getElementById('loss_mux').value = 3.5;
+        document.getElementById('loss_demux').value = 3.5;
+        document.getElementById('skenario_edfa').value = 'with';
+        document.getElementById('gain_edfa').disabled = false;
+        document.getElementById('gain_edfa').value = 20.0;
+        document.getElementById('nf_edfa').value = 5.0;
+        document.getElementById('margin_min').value = 3.0;
+        document.getElementById('bitrate').value = 100;
+        document.getElementById('disp').value = 17.0;
+        document.getElementById('spektral').value = 0.001;
+        document.getElementById('ttx').value = 2.50;
+        document.getElementById('trx').value = 2.50;
+        hitungSemua();
+    }
+
+    function hitungSemua() {
+        const ptx = parseFloat(document.getElementById('ptx').value) || 0;
+        const L = parseFloat(document.getElementById('jarak').value) || 0;
+        const alpha_f = parseFloat(document.getElementById('alpha_f').value) || 0;
+        const psens = parseFloat(document.getElementById('psens').value) || 0;
+        const nc = parseInt(document.getElementById('nc').value) || 0;
+        const ac = parseFloat(document.getElementById('ac').value) || 0;
+        const ns = parseInt(document.getElementById('ns').value) || 0;
+        const as = parseFloat(document.getElementById('as').value) || 0;
+        const loss_mux = parseFloat(document.getElementById('loss_mux').value) || 0;
+        const loss_demux = parseFloat(document.getElementById('loss_demux').value) || 0;
+        
+        const skenario = document.getElementById('skenario_edfa').value;
+        const gain = (skenario === 'without') ? 0 : (parseFloat(document.getElementById('gain_edfa').value) || 0);
+        const nf = parseFloat(document.getElementById('nf_edfa').value) || 5.0;
+        const margin_min = parseFloat(document.getElementById('margin_min').value) || 3.0;
+
+        const bitrate = parseFloat(document.getElementById('bitrate').value) || 100;
+        const disp = parseFloat(document.getElementById('disp').value) || 17.0;
+        const spektral = parseFloat(document.getElementById('spektral').value) || 0.001;
+        const ttx = parseFloat(document.getElementById('ttx').value) || 0;
+        const trx = parseFloat(document.getElementById('trx').value) || 0;
+
+        // 1. Power Link Budget
+        const loss_pasif = (nc * ac) + (ns * as) + loss_mux + loss_demux;
+        const alpha_T = (L * alpha_f) + loss_pasif;
+        const prx = ptx - alpha_T + gain;
+        const margin = prx - psens;
+
+        document.getElementById('res_alpha').textContent = alpha_T.toFixed(2) + ' dB';
+        document.getElementById('res_gain').textContent = gain.toFixed(2) + ' dB';
+        document.getElementById('res_prx').textContent = prx.toFixed(2) + ' dBm';
+        document.getElementById('res_margin').textContent = margin.toFixed(2) + ' dB';
+
+        const plbBox = document.getElementById('status_plb_box');
+        if (margin >= margin_min) {
+            plbBox.innerHTML = `<span class="status-pill status-ok">✔ LAYAK (Margin ${margin.toFixed(2)} dB ≥ ${margin_min} dB)</span>`;
+        } else {
+            plbBox.innerHTML = `<span class="status-pill status-fail">✖ TIDAK LAYAK (Margin ${margin.toFixed(2)} dB < ${margin_min} dB)</span>`;
+        }
+
+        // 2. Rise Time Budget
+        const tf = disp * spektral * L;
+        const tsis = Math.sqrt(Math.pow(ttx, 2) + Math.pow(trx, 2) + Math.pow(tf, 2));
+        const tr_max = (0.7 / (bitrate * 1e9)) * 1e12; // ps
+
+        document.getElementById('res_tf').textContent = tf.toFixed(2) + ' ps';
+        document.getElementById('res_tsis').textContent = tsis.toFixed(2) + ' ps';
+        document.getElementById('res_tr').textContent = tr_max.toFixed(2) + ' ps';
+
+        // 3. Estimasi OSNR
+        if (gain > 0) {
+            const p_in_edfa = ptx - loss_mux - (L * alpha_f);
+            const osnr = p_in_edfa - nf + 58.0;
+            document.getElementById('res_osnr').textContent = osnr.toFixed(2) + ' dB';
+        } else {
+            document.getElementById('res_osnr').textContent = 'N/A (Tanpa Penguat Aktif)';
+        }
+
+        const rtbBox = document.getElementById('status_rtb_box');
+        if (tsis < tr_max) {
+            rtbBox.innerHTML = `<span class="status-pill status-ok">✔ MEMENUHI RISE TIME (${tsis.toFixed(2)} ps < ${tr_max.toFixed(2)} ps)</span>`;
+        } else {
+            rtbBox.innerHTML = `<span class="status-pill status-fail">✖ MELEBIHI RISE TIME (Disarankan Kompensasi DCM)</span>`;
+        }
+
+        // 4. Tabel Komparasi (Tanpa vs Dengan EDFA pada jarak L)
+        const prx_no = ptx - alpha_T;
+        const margin_no = prx_no - psens;
+        const gain_ref = (gain > 0) ? gain : 20.0;
+        const prx_with = ptx - alpha_T + gain_ref;
+        const margin_with = prx_with - psens;
+
+        const tbody = document.getElementById('tabel_komparasi');
+        tbody.innerHTML = `
+            <tr>
+                <td><b>Tanpa EDFA</b> (${L} km)</td>
+                <td>${alpha_T.toFixed(2)}</td>
+                <td>0.00</td>
+                <td>${prx_no.toFixed(2)}</td>
+                <td>${margin_no.toFixed(2)}</td>
+                <td>${margin_no >= margin_min ? '<span style="color:#166534;font-weight:bold;">Layak</span>' : '<span style="color:#991b1b;font-weight:bold;">Tidak Layak</span>'}</td>
+            </tr>
+            <tr>
+                <td><b>Dengan EDFA</b> (${L} km)</td>
+                <td>${alpha_T.toFixed(2)}</td>
+                <td>${gain_ref.toFixed(2)}</td>
+                <td>${prx_with.toFixed(2)}</td>
+                <td>${margin_with.toFixed(2)}</td>
+                <td>${margin_with >= margin_min ? '<span style="color:#166534;font-weight:bold;">Layak</span>' : '<span style="color:#991b1b;font-weight:bold;">Tidak Layak</span>'}</td>
+            </tr>
+        `;
+
+        gambarGrafik(ptx, alpha_f, loss_pasif, gain_ref, psens, L, prx);
+        hitungValidasi();
+    }
+
+    function hitungValidasi() {
+        const prx_manual = parseFloat(document.getElementById('res_prx').textContent) || 0;
+        const opm_sim = parseFloat(document.getElementById('opm_sim').value);
+        const ber_val = parseFloat(document.getElementById('ber_sim').value);
+        const q_val = parseFloat(document.getElementById('q_sim').value) || 0;
+
+        const selisih = Math.abs(prx_manual - opm_sim);
+        const status_ber = (!isNaN(ber_val) && ber_val < 1e-12 && q_val >= 6) ? 'Memenuhi Standar (BER < 10⁻¹², Q ≥ 6)' : 'Perlu Optimasi (BER > 10⁻¹² atau Q < 6)';
+        const badge_class = (!isNaN(ber_val) && ber_val < 1e-12 && q_val >= 6) ? 'status-ok' : 'status-fail';
+
+        document.getElementById('hasil_validasi').innerHTML = `
+            <div style="font-size:0.85rem;">Selisih Daya Hitung vs OPM: <b>${selisih.toFixed(2)} dB</b></div>
+            <span class="status-pill ${badge_class}" style="font-size:0.78rem;">${status_ber}</span>
+        `;
+    }
+
+    function gambarGrafik(ptx, alpha_f, loss_pasif, gain_ref, psens, L_uji, prx_uji) {
+        const canvas = document.getElementById('grafikLink');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 55, padR = 25, padT = 25, padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxL = Math.max(140, L_uji + 20);
+        const minL = 0;
+        const maxY = 10;
+        const minY = -40;
+
+        function mapX(x) { return padL + ((x - minL) / (maxL - minL)) * plotW; }
+        function mapY(y) { return padT + ((maxY - y) / (maxY - minY)) * plotH; }
+
+        // Grid & Sumbu
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.font = '11px Segoe UI';
+        ctx.fillStyle = '#475569';
+
+        for (let y = minY; y <= maxY; y += 10) {
+            const py = mapY(y);
+            ctx.beginPath();
+            ctx.moveTo(padL, py);
+            ctx.lineTo(W - padR, py);
+            ctx.stroke();
+            ctx.fillText(y + ' dBm', 6, py + 4);
+        }
+
+        for (let x = 0; x <= maxL; x += 20) {
+            const px = mapX(x);
+            ctx.beginPath();
+            ctx.moveTo(px, padT);
+            ctx.lineTo(px, H - padB);
+            ctx.stroke();
+            ctx.fillText(x + ' km', px - 14, H - 15);
+        }
+
+        // Garis Batas Sensitivitas
+        ctx.save();
+        ctx.strokeStyle = '#0f172a';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, mapY(psens));
+        ctx.lineTo(W - padR, mapY(psens));
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(`Sensitivitas Rx (${psens} dBm)`, padL + 8, mapY(psens) - 6);
+        ctx.restore();
+
+        // Kurva Tanpa EDFA
+        ctx.save();
+        ctx.strokeStyle = '#dc2626';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = 0; x <= maxL; x += 5) {
+            const y = ptx - ((x * alpha_f) + loss_pasif);
+            const px = mapX(x), py = mapY(Math.max(minY, Math.min(maxY, y)));
+            if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Kurva Dengan EDFA
+        ctx.save();
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let x = 0; x <= maxL; x += 5) {
+            const y = ptx - ((x * alpha_f) + loss_pasif) + gain_ref;
+            const px = mapX(x), py = mapY(Math.max(minY, Math.min(maxY, y)));
+            if (x === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Titik Uji Aktif
+        const ux = mapX(L_uji);
+        const uy = mapY(Math.max(minY, Math.min(maxY, prx_uji)));
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.arc(ux, uy, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#166534';
+        ctx.font = 'bold 11px Segoe UI';
+        ctx.fillText(`Titik Uji (${L_uji} km: ${prx_uji.toFixed(1)} dBm)`, Math.min(ux + 8, W - 165), uy - 8);
+
+        // Legenda
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(W - 195, padT + 8, 14, 3);
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '11px Segoe UI';
+        ctx.fillText('Tanpa EDFA (0 dB)', W - 175, padT + 13);
+
+        ctx.fillStyle = '#2563eb';
+        ctx.fillRect(W - 195, padT + 24, 14, 3);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillText(`Dengan EDFA (+${gain_ref} dB)`, W - 175, padT + 29);
+    }
+
+    // Inisialisasi saat halaman dibuka
+    window.onload = hitungSemua;
+</script>
+
+</body>
+</html>
